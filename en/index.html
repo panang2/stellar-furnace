@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>별의 용광로 · The Stellar Furnace</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2305070F%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-size%3D%2219%22%20text-anchor%3D%22middle%22%20font-family%3D%22serif%22%20font-weight%3D%22600%22%20fill%3D%22%235EE0FF%22%3E%E6%A0%B8%3C%2Ftext%3E%3C%2Fsvg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { void:'#05070F', ink2:'#0B1020', plasma:'#5EE0FF', plasmsft:'#7DD3FC',
+        gold:'#FFD479', ember:'#FF8A4C', iron:'#FF5757', txt:'#EAF0FF', txtsoft:'#9AA7C7', txtfaint:'#5C6788' },
+      fontFamily: { display:['"Space Grotesk"','"Noto Sans KR"','sans-serif'], sans:['"Noto Sans KR"','sans-serif'], mono:['"JetBrains Mono"','monospace'] },
+    } } }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color:#05070F; overflow-x:hidden; }
+
+    .starfield { position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.7), transparent),
+        radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.5), transparent),
+        radial-gradient(1px 1px at 33% 64%, rgba(255,255,255,.45), transparent),
+        radial-gradient(1px 1px at 62% 82%, rgba(255,255,255,.4), transparent),
+        radial-gradient(1.6px 1.6px at 88% 56%, rgba(255,255,255,.6), transparent),
+        radial-gradient(1px 1px at 47% 30%, rgba(255,255,255,.4), transparent),
+        radial-gradient(1px 1px at 20% 90%, rgba(255,255,255,.35), transparent),
+        radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,.3), transparent),
+        radial-gradient(1.2px 1.2px at 5% 50%, rgba(255,255,255,.5), transparent);
+      animation: twinkle 7s ease-in-out infinite; }
+    @keyframes twinkle { 0%,100%{opacity:.85} 50%{opacity:.55} }
+
+    .nebula { position:fixed; z-index:0; pointer-events:none; border-radius:50%; filter:blur(90px); opacity:.45; }
+    .neb1 { width:520px; height:520px; top:-120px; left:-100px; background:radial-gradient(circle, rgba(94,224,255,.5), transparent 70%); animation:drift1 22s ease-in-out infinite; }
+    .neb2 { width:600px; height:600px; bottom:-180px; right:-160px; background:radial-gradient(circle, rgba(255,138,76,.4), transparent 70%); animation:drift2 26s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,30px)} }
+    @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-50px,-30px)} }
+
+    .star-wrap { position:relative; width:210px; height:210px; margin:0 auto; display:flex; align-items:center; justify-content:center; }
+    .star { --sc:#7DD3FC; border-radius:50%;
+      background: radial-gradient(circle at 36% 30%, rgba(255,255,255,.98), var(--sc) 52%, rgba(0,0,0,.25) 100%);
+      box-shadow: 0 0 50px 6px var(--sc), 0 0 120px 24px color-mix(in srgb, var(--sc) 45%, transparent);
+      transition: background 1.1s ease, box-shadow 1.1s ease, transform 1.1s cubic-bezier(.22,.61,.36,1);
+      animation: breathe 5s ease-in-out infinite; }
+    @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.045)} }
+    .corona { --sc:#7DD3FC; position:absolute; width:175px; height:175px; border-radius:50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--sc) 60%, transparent), transparent 66%);
+      filter: blur(22px); animation: corona 5s ease-in-out infinite; transition: background 1.1s ease; }
+    @keyframes corona { 0%,100%{transform:scale(1);opacity:.75} 50%{transform:scale(1.22);opacity:1} }
+    .rays { --sc:#7DD3FC; position:absolute; width:210px; height:210px; border-radius:50%;
+      background: repeating-conic-gradient(color-mix(in srgb, var(--sc) 70%, transparent) 0deg .6deg, transparent .6deg 13deg);
+      -webkit-mask: radial-gradient(circle, transparent 60px, #000 64px, #000 96px, transparent 102px);
+              mask: radial-gradient(circle, transparent 60px, #000 64px, #000 96px, transparent 102px);
+      opacity:.22; animation: spin 26s linear infinite; transition: background 1.1s ease; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .title-glow { background: linear-gradient(180deg,#fff 0%,#CFE8FF 70%,#9FD0FF 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent; filter: drop-shadow(0 0 26px rgba(125,211,252,.35)); }
+
+    .sect-reveal { opacity:0; transform:translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.22,.61,.36,1); }
+    .sect-reveal.in { opacity:1; transform:none; }
+
+    .glass { background: rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.09); backdrop-filter: blur(10px); }
+
+    .curve-path { stroke-dasharray:2600; stroke-dashoffset:2600; animation: draw 2.4s cubic-bezier(.22,.61,.36,1) forwards; }
+    @keyframes draw { to { stroke-dashoffset:0; } }
+    #marker,#markerGlow,#guide { transition: all .9s cubic-bezier(.22,.61,.36,1); }
+    .node { cursor:pointer; transition: r .25s ease, opacity .25s ease; }
+    .node:hover { opacity:1 !important; }
+    .bar-rect { transition: height .9s cubic-bezier(.22,.61,.36,1), y .9s cubic-bezier(.22,.61,.36,1); }
+
+    .reveal { opacity:0; transform:translateY(12px); transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
+    .reveal.show { opacity:1; transform:translateY(0); }
+    .chip { transition: all .3s ease; }
+    .chip.active { background: rgba(94,224,255,.14); border-color: rgba(94,224,255,.6); color:#EAF0FF; transform:translateY(-2px); }
+    .lang-en .ko-only { display:none; } .lang-ko .en-only { display:none; }
+    .node:focus { outline:none; } .node:focus-visible { outline:2px solid rgba(94,224,255,.9); outline-offset:3px; }
+    .hint-ring { transform-box:fill-box; transform-origin:center; pointer-events:none; animation: hintPulse 2.8s ease-out 3 forwards; }
+    @keyframes hintPulse { 0%{transform:scale(1);opacity:.55} 70%{opacity:0} 100%{transform:scale(3);opacity:0} }
+    ::selection { background: rgba(94,224,255,.35); color:#fff; }
+  </style>
+</head>
+
+<body class="font-sans text-txt antialiased relative lang-ko">
+
+  <div class="starfield"></div>
+  <div class="nebula neb1"></div>
+  <div class="nebula neb2"></div>
+
+  <!-- 언어 토글 -->
+  <a href="../" id="langBtn" class="fixed top-5 right-5 z-30 glass rounded-full px-4 py-2 font-mono text-xs text-txt hover:text-plasma transition tracking-wider">◂ 한국어</a>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-6 sm:px-10 py-14 sm:py-20">
+
+    <!-- HERO -->
+    <section class="text-center">
+      <p class="font-mono text-[0.7rem] tracking-[0.45em] text-plasma/80 mb-7">STELLAR&nbsp;NUCLEOSYNTHESIS&nbsp;·&nbsp;IE&nbsp;OPTIMIZATION</p>
+      <div class="star-wrap mb-6">
+        <div id="rays" class="rays"></div>
+        <div id="corona" class="corona"></div>
+        <div id="star" class="star w-24 h-24 sm:w-28 sm:h-28"></div>
+      </div>
+      <h1 class="title-glow font-display font-bold text-[2.6rem] sm:text-6xl leading-[1.05] tracking-tight">
+        <span class="ko-only">별의 용광로</span><span class="en-only">The Stellar Furnace</span>
+      </h1>
+      <p class="mt-3 font-mono text-xs sm:text-sm text-txtfaint tracking-[0.25em]">
+        <span class="ko-only">THE&nbsp;STELLAR&nbsp;FURNACE</span><span class="en-only">별 의 &nbsp;용 광 로</span>
+      </p>
+      <p class="mt-6 text-sm sm:text-base text-txtsoft font-light max-w-xl mx-auto leading-relaxed" data-i18n-html="tagline"></p>
+    </section>
+
+    <!-- 결합에너지 곡선 -->
+    <section class="glass rounded-3xl mt-16 px-4 sm:px-8 pt-7 pb-6 shadow-2xl">
+      <div class="flex flex-wrap items-end justify-between gap-2 px-2 mb-2">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl text-txt" data-i18n="curveTitle"></h2>
+          <p class="font-mono text-[0.7rem] text-txtfaint mt-1 tracking-wide">BINDING ENERGY PER NUCLEON · B/A (MeV)</p>
+        </div>
+        <p class="font-mono text-[0.7rem] text-txtsoft" data-i18n="xaxis"></p>
+      </div>
+      <svg id="chart" viewBox="0 0 1000 480" class="w-full select-none" role="img" aria-label="binding energy curve"></svg>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-2 px-2">
+        <span class="font-mono text-[0.7rem] text-txtfaint mr-1" data-i18n="processLabel"></span>
+        <div id="rail" class="flex flex-wrap gap-2"></div>
+        <button id="nextBtn" class="ml-2 font-mono text-xs px-4 py-2 rounded-full border border-plasma/50 text-plasma hover:bg-plasma hover:text-void transition" data-i18n="nextBtn"></button>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5 px-2">
+        <span class="font-mono text-[0.7rem] text-txtfaint mr-1" data-i18n="decorLabel"></span>
+        <div id="decorRail" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 계기판 -->
+    <section class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-5 mt-6">
+      <div class="glass rounded-3xl p-7 flex flex-col justify-center min-h-[15rem]">
+        <p class="font-mono text-[0.7rem] tracking-[0.3em] text-txtfaint mb-4">SYNTHESIZED ELEMENT</p>
+        <div id="elemPlaceholder" class="text-txtfaint font-light" data-i18n-html="elemPlaceholder"></div>
+        <div id="elemResult" class="hidden">
+          <div class="reveal flex items-end gap-4">
+            <span id="symbol" class="font-display font-bold text-7xl leading-none" style="color:var(--accent,#7DD3FC)"></span>
+            <div class="pb-1"><div id="ename" class="font-display text-2xl text-txt"></div><div id="process" class="text-xs text-txtsoft font-light mt-0.5"></div></div>
+          </div>
+          <div class="reveal font-mono text-sm text-plasmsft mt-5 tabular-nums break-all" id="reaction"></div>
+          <div class="reveal grid grid-cols-2 gap-3 mt-5">
+            <div class="rounded-xl bg-white/[0.03] border border-white/8 px-4 py-3">
+              <div class="font-mono text-[0.62rem] text-txtfaint tracking-wide" data-i18n="baYield"></div>
+              <div class="font-mono text-xl mt-1"><span id="beNum" class="text-gold">0.00</span><span class="text-xs text-txtfaint"> MeV</span></div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/8 px-4 py-3">
+              <div class="font-mono text-[0.62rem] text-txtfaint tracking-wide" data-i18n="ignTemp"></div>
+              <div class="font-mono text-xl mt-1"><span id="tempNum" class="text-ember">0</span><span class="text-xs text-txtfaint" data-i18n="tempUnit"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-7 flex flex-col min-h-[15rem]">
+        <p class="font-mono text-[0.7rem] tracking-[0.3em] text-txtfaint mb-4">INDUSTRIAL ENGINEERING LENS</p>
+        <div id="insightTags" class="flex flex-wrap gap-2 mb-4"></div>
+        <p id="insightText" class="text-txtsoft font-light leading-relaxed text-[0.95rem] flex-1" data-i18n="insightDefault"></p>
+        <div class="mt-6">
+          <div class="flex justify-between font-mono text-[0.62rem] text-txtfaint mb-1.5"><span data-i18n="stability"></span><span id="stabPct">0%</span></div>
+          <div class="h-1.5 rounded-full bg-white/8 overflow-hidden"><div id="stabBar" class="h-full rounded-full" style="width:0%;background:linear-gradient(90deg,#5EE0FF,#FFD479);transition:width 1.2s cubic-bezier(.22,.61,.36,1)"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 공정 수익성 분석 (TOC) -->
+    <section class="glass rounded-3xl mt-6 px-4 sm:px-8 pt-7 pb-7">
+      <div class="px-2 mb-1">
+        <h2 class="font-display text-xl sm:text-2xl text-txt" data-i18n="profitTitle"></h2>
+        <p class="font-mono text-[0.7rem] text-txtfaint mt-1 tracking-wide">MARGINAL YIELD · ΔB/A PER STAGE (MeV)</p>
+        <p class="text-sm text-txtsoft font-light mt-3 max-w-2xl leading-relaxed" data-i18n="profitDesc"></p>
+      </div>
+      <svg id="barChart" viewBox="0 0 1000 320" class="w-full select-none mt-2"></svg>
+      <div class="grid grid-cols-3 gap-3 mt-4 max-w-xl">
+        <div class="rounded-xl bg-plasma/5 border border-plasma/20 px-4 py-3 text-center">
+          <div class="font-display text-2xl text-plasma">5</div><div class="font-mono text-[0.6rem] text-txtfaint mt-1" data-i18n="profStages"></div></div>
+        <div class="rounded-xl bg-gold/5 border border-gold/20 px-4 py-3 text-center">
+          <div class="font-display text-2xl text-gold">Fe</div><div class="font-mono text-[0.6rem] text-txtfaint mt-1" data-i18n="bottleneck"></div></div>
+        <div class="rounded-xl bg-iron/5 border border-iron/20 px-4 py-3 text-center">
+          <div class="font-display text-2xl text-iron">&gt; Fe</div><div class="font-mono text-[0.6rem] text-txtfaint mt-1" data-i18n="lossZone"></div></div>
+      </div>
+    </section>
+
+    <!-- 철 너머 -->
+    <section class="glass rounded-3xl mt-6 p-7" style="border-color:rgba(255,87,87,.22)">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-mono text-[0.7rem] tracking-[0.3em] text-iron/90 mb-2">★ BEYOND IRON · SUPERNOVA</p>
+          <h3 class="font-display text-lg text-txt" data-i18n="beyondTitle"></h3>
+          <p class="text-sm text-txtsoft font-light mt-1 max-w-md leading-relaxed" data-i18n-html="beyondDesc"></p>
+        </div>
+        <div id="heavy" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 클로징 -->
+    <footer class="mt-20 text-center">
+      <div class="mx-auto max-w-2xl">
+        <p class="font-display text-lg sm:text-2xl text-txt leading-relaxed font-light" data-i18n-html="closing1"></p>
+        <p class="text-sm text-txtsoft font-light mt-6 leading-relaxed" data-i18n-html="closing2"></p>
+      </div>
+      <div class="mt-12 font-mono text-[0.68rem] text-txtfaint tracking-[0.2em]" data-i18n="credit"></div>
+    </footer>
+  </main>
+
+  <script>
+    // ───────────── i18n ─────────────
+    const I18N = {
+      ko: {
+        tagline:'별은 우주에서 가장 거대한 <span class="text-plasma">원소 생산 라인</span>입니다.<br class="hidden sm:block"/>핵융합 공정을 점화하며 <span class="text-gold">수율</span>과 <span class="text-iron">병목</span>을 산업공학의 눈으로 들여다보세요.',
+        curveTitle:'원소의 안정성 곡선', xaxis:'x축 ▸ 무거워지는 원소', processLabel:'공정 ▸', decorLabel:'보조 ▸', nextBtn:'다음 단계 점화 ▸',
+        elemPlaceholder:'위 곡선의 <span class="text-plasma">모든 점</span>(원료·공정·철 너머)을<br/>눌러 원소를 합성해 보세요.',
+        baYield:'B/A · 수율', ignTemp:'점화 온도', tempUnit:' 만 K', stability:'안정도 (수율)',
+        insightDefault:'산업공학은 시스템의 흐름을 가로막는 <span class="text-plasma">병목</span>을 찾아 최적화하는 학문입니다. 각 공정의 수율과 비용, 그리고 멈춤의 지점을 관찰해 보세요.',
+        profitTitle:'공정 수익성 분석',
+        profitDesc:'각 공정이 직전 원소 대비 에너지를 얼마나 더 내는지(한계 수율)를 봅니다. 값은 철로 갈수록 0에 수렴하고, 철 너머에서는 음수 — 에너지를 오히려 흡수하는 적자 구간입니다. 흐름을 멈추는 단 하나의 병목이 바로 철입니다.',
+        profStages:'흑자 공정', bottleneck:'병목 (제약)', lossZone:'적자 구간',
+        beyondTitle:'철 너머의 원소', beyondDesc:'철보다 무거운 원소는 별의 일반 공정으로 만들 수 없습니다. 제약을 돌파하는 <span class="text-ember">초신성 폭발</span>에서만 만들어지죠. 눌러서 확인해 보세요.',
+        closing1:'모든 공정에는 더 밀어붙일 수 없는 <span class="text-iron">제약</span>이 있습니다.<br/>별은 그 앞에서 멈추지 않고 <span class="text-ember">스스로를 터뜨려</span> 한계 너머를 빚어냅니다.',
+        closing2:'제약을 인정하고 그 너머를 위해 공정을 재설계하는 것 —<br class="hidden sm:block"/>그것이 <span class="text-plasma">제약 이론(Theory of Constraints)</span>이 말하는 최적화의 본질입니다.',
+        credit:'고1 통합과학 세특 · 진로 : 산업공학과',
+      },
+      en: {
+        tagline:'A star is the universe\'s largest <span class="text-plasma">element production line</span>.<br class="hidden sm:block"/>Ignite each fusion process and inspect its <span class="text-gold">yield</span> and <span class="text-iron">bottleneck</span> through the lens of industrial engineering.',
+        curveTitle:'Curve of Nuclear Stability', xaxis:'x-axis ▸ heavier elements', processLabel:'PROCESS ▸', decorLabel:'EXTRA ▸', nextBtn:'Ignite next stage ▸',
+        elemPlaceholder:'Click <span class="text-plasma">any point</span> on the curve<br/>(feedstock · process · beyond iron) to synthesize an element.',
+        baYield:'B/A · Yield', ignTemp:'Ignition Temp', tempUnit:' ×10⁴ K', stability:'Stability (Yield)',
+        insightDefault:'Industrial engineering is the discipline of finding and optimizing the <span class="text-plasma">bottleneck</span> that limits a system\'s flow. Observe each stage\'s yield, cost, and the point where the line halts.',
+        profitTitle:'Process Profitability Analysis',
+        profitDesc:'How much extra energy each stage releases versus the previous element (marginal yield). The value converges to zero toward iron and turns negative beyond it — a loss zone that absorbs energy instead. Iron is the single bottleneck that halts the entire line.',
+        profStages:'Profitable stages', bottleneck:'Bottleneck', lossZone:'Loss zone',
+        beyondTitle:'Beyond Iron', beyondDesc:'Elements heavier than iron can\'t be made by a star\'s ordinary process — only in a <span class="text-ember">supernova</span> that breaks the constraint. Click to explore.',
+        closing1:'Every process has a <span class="text-iron">constraint</span> that cannot be pushed further.<br/>A star does not stop there — it <span class="text-ember">detonates itself</span> to forge what lies beyond the limit.',
+        closing2:'Accepting the constraint and redesigning the process to go beyond it —<br class="hidden sm:block"/>that is the essence of optimization in the <span class="text-plasma">Theory of Constraints</span>.',
+        credit:'Integrated Science (Grade 10) · Track: Industrial Engineering',
+      }
+    };
+    let LANG = 'en';
+
+    // ───────────── 공정 데이터 (KO/EN) ─────────────
+    const STAGES = [
+      { sym:'He', name:{ko:'헬륨',en:'Helium'}, frac:0.130, be:7.07, bePct:80,  temp:1500,   color:'#9FE8FF',
+        process:{ko:'수소 연소 · 양성자–양성자 연쇄',en:'Hydrogen burning · p–p chain'}, reaction:'4 ¹H → ⁴He + 2e⁺ + 2ν',
+        tags:[{ko:'핵융합',en:'Fusion'},{ko:'공정 라인',en:'Production line'},{ko:'최대 수율',en:'Peak yield'}],
+        insight:{ko:'별이라는 생산 라인의 첫 공정. 가장 풍부한 원료(수소)로 가장 큰 에너지를 냅니다 — 이상적인 흑자 공정.',
+                 en:'The first stage of the stellar production line. The most abundant feedstock (hydrogen) yields the most energy — an ideal profitable process.'} },
+      { sym:'C', name:{ko:'탄소',en:'Carbon'}, frac:0.224, be:7.68, bePct:87,  temp:10000,  color:'#7FE6C9',
+        process:{ko:'헬륨 연소 · 삼중 알파 과정',en:'Helium burning · triple-alpha'}, reaction:'3 ⁴He → ¹²C',
+        tags:[{ko:'파이프라인',en:'Pipeline'},{ko:'재투입',en:'Feedback input'},{ko:'연쇄 공정',en:'Chained process'}],
+        insight:{ko:'앞 공정의 산출물(He)을 다시 원료로 투입합니다. 공정과 공정이 사슬처럼 이어지는 파이프라인 구조.',
+                 en:'The previous output (He) becomes the next feedstock — a pipeline where one process chains into the next.'} },
+      { sym:'O', name:{ko:'산소',en:'Oxygen'}, frac:0.259, be:7.98, bePct:91,  temp:60000,  color:'#FFE08A',
+        process:{ko:'탄소 연소',en:'Carbon burning'}, reaction:'¹²C + ⁴He → ¹⁶O',
+        tags:[{ko:'한계수확 체감',en:'Diminishing returns'},{ko:'투입비용 ↑',en:'Rising cost'}],
+        insight:{ko:'수율 곡선이 점점 완만해집니다. 온도(투입 비용)는 가파르게 오르는데 얻는 이득은 줄어드는 — 한계수확 체감.',
+                 en:'The yield curve flattens. Temperature (input cost) rises steeply while the gain shrinks — classic diminishing returns.'} },
+      { sym:'Si', name:{ko:'규소',en:'Silicon'}, frac:0.343, be:8.45, bePct:96,  temp:200000, color:'#FF9D5C',
+        process:{ko:'산소 연소',en:'Oxygen burning'}, reaction:'¹⁶O + ¹⁶O → ²⁸Si + …',
+        tags:[{ko:'수율 정체',en:'Yield plateau'},{ko:'병목 근접',en:'Near bottleneck'}],
+        insight:{ko:'수율이 한계에 거의 다다랐습니다. 어마어마한 온도를 쏟아부어도 결합에너지는 미세하게만 오릅니다 — 병목이 코앞.',
+                 en:'Yield nears its ceiling. Even enormous temperatures raise the binding energy only marginally — the bottleneck is imminent.'} },
+      { sym:'Fe', name:{ko:'철',en:'Iron'}, frac:0.485, be:8.79, bePct:100, temp:300000, color:'#FF5757',
+        process:{ko:'규소 연소 → 철·니켈 코어',en:'Silicon burning → Fe·Ni core'}, reaction:'²⁸Si → ⁵⁶Ni → ⁵⁶Fe',
+        tags:[{ko:'★ 병목',en:'★ Bottleneck',hot:true},{ko:'제약 이론',en:'Theory of Constraints',hot:true},{ko:'공정 정지',en:'Line halt',hot:true}],
+        insight:{ko:'★ 병목 도달. 철은 핵자당 결합에너지가 가장 큰 가장 안정한 원소 — 더 융합하면 오히려 에너지를 흡수(적자)합니다. 생산 라인 전체를 멈추는 단 하나의 제약 자원, 제약 이론(TOC)의 핵심입니다.',
+                 en:'★ Bottleneck reached. Iron has the highest binding energy per nucleon — the most stable nucleus. Fusing further absorbs energy (a loss). It is the single constraint that halts the whole line — the heart of the Theory of Constraints.'} },
+    ];
+    const DECOR = [
+      { sym:'H', frac:0.065, be:1.10, faint:true, color:'#8FB8FF', bePct:13, temp:1000, scale:0.9,
+        name:{ko:'수소',en:'Hydrogen'},
+        process:{ko:'원료 · 융합 이전 상태',en:'Feedstock · pre-fusion'},
+        reaction:{ko:'¹H · 융합 라인에 투입되는 원자재',en:'¹H · raw material fed into the line'},
+        tags:[{ko:'원자재',en:'Raw material'},{ko:'최다 매장량',en:'Most abundant'},{ko:'투입 전',en:'Pre-input'}],
+        insight:{ko:'수소는 생산 라인에 투입되는 <span class="text-plasma">원자재</span>입니다. 우주 질량의 약 74%를 차지하는 가장 풍부한 원료 — 이 재고가 있어야 첫 공정(양성자–양성자 연쇄)이 돌아갑니다. 아직 가공 전이라 결합에너지(수율)는 거의 0에 가깝죠.',
+                 en:'Hydrogen is the <span class="text-plasma">raw material</span> fed into the production line. The most abundant feedstock in the universe (~74% of its mass) — the first process (the p–p chain) only runs while this inventory lasts. Still unprocessed, its binding energy (yield) is nearly zero.'} },
+      { sym:'Ni', frac:0.510, be:8.79, color:'#FFC98A', bePct:100, temp:300000, scale:1.28,
+        name:{ko:'니켈',en:'Nickel'},
+        process:{ko:'규소 연소의 직접 산출물',en:'Direct product of Si burning'},
+        reaction:{ko:'²⁸Si → ⁵⁶Ni → ⁵⁶Fe (β⁺)',en:'²⁸Si → ⁵⁶Ni → ⁵⁶Fe (β⁺)'},
+        tags:[{ko:'봉우리 정점',en:'Peak of the curve'},{ko:'규소 연소 산출',en:'Si-burning product'},{ko:'철로 붕괴',en:'Decays to iron'}],
+        insight:{ko:'실리콘 연소가 실제로 먼저 만들어 내는 것은 <span class="text-gold">니켈-56</span>입니다. 하지만 ⁵⁶Ni는 불안정해 곧 <span class="text-iron">철-56</span>으로 붕괴하죠. 게다가 ⁶²Ni는 철과 함께 결합에너지 최댓값을 다투는 <span class="text-gold">봉우리의 공동 정점</span> — 병목은 철 혼자가 아니라 철·니켈이 함께 세운 벽입니다.',
+                 en:'Silicon burning actually forges <span class="text-gold">nickel-56</span> first — but ⁵⁶Ni is unstable and quickly decays into <span class="text-iron">iron-56</span>. And ⁶²Ni rivals iron for the highest binding energy of all: the <span class="text-gold">shared summit</span> of the curve. The bottleneck isn\'t iron alone — it\'s the wall iron and nickel build together.'} },
+      { sym:'Kr', frac:0.600, be:8.71, color:'#B7A6FF', bePct:99, temp:20000, scale:1.3, beyond:true,
+        name:{ko:'크립톤',en:'Krypton'},
+        process:{ko:'중성자 포획 · s-과정 (적색거성)',en:'Neutron capture · s-process (red giant)'},
+        reaction:{ko:'(seed) + n → … → Kr  (s-과정)',en:'(seed) + n → … → Kr  (s-process)'},
+        tags:[{ko:'철 너머',en:'Beyond iron'},{ko:'s-과정',en:'s-process'},{ko:'느린 포획',en:'Slow capture'}],
+        insight:{ko:'크립톤은 철보다 무겁습니다 — 일반 융합으로는 <span class="text-iron">적자</span>라 만들 수 없죠. 하지만 초신성까지 갈 것도 없이, 적색거성 내부에서 중성자를 <span class="text-plasma">천천히</span> 포획하는 <span class="text-plasma">s-과정</span>으로 조금씩 쌓입니다. 같은 제약(적자 구간)이라도 돌파하는 공정은 하나가 아닙니다.',
+                 en:'Krypton is heavier than iron — ordinary fusion can\'t make it (a <span class="text-iron">loss</span>). Yet without a supernova, it accumulates bit by bit through the <span class="text-plasma">s-process</span>: <span class="text-plasma">slow</span> neutron capture inside red-giant stars. The same constraint (the loss zone) can be broken by more than one process.'} },
+      { sym:'Ag', frac:0.690, be:8.55, color:'#DCE1F2', bePct:97, temp:25000, scale:1.32, beyond:true,
+        name:{ko:'은',en:'Silver'},
+        process:{ko:'중성자 포획 · s·r-과정',en:'Neutron capture · s/r-process'},
+        reaction:{ko:'(seed) + n → … → Ag  (s·r-과정)',en:'(seed) + n → … → Ag  (s/r-process)'},
+        tags:[{ko:'철 너머',en:'Beyond iron'},{ko:'s·r-과정',en:'s/r-process'},{ko:'적자 구간',en:'Loss zone'}],
+        insight:{ko:'은은 <span class="text-plasma">s-과정</span>과 초신성 <span class="text-ember">r-과정</span> 양쪽에서 만들어집니다. 철 너머 적자 구간의 원소라도, 서로 다른 특수 공정이 협력해 조금씩 공급하죠 — 하나의 제약을 여러 우회 라인이 함께 푸는 셈입니다.',
+                 en:'Silver is made by both the <span class="text-plasma">s-process</span> and a supernova\'s <span class="text-ember">r-process</span>. Even an element deep in the loss zone beyond iron is supplied little by little as different special processes cooperate — one constraint solved by several bypass lines at once.'} },
+    ];
+    const HEAVY = [
+      {sym:'Au',name:{ko:'금',en:'Gold'},frac:0.910,be:7.91,bePct:90,color:'#FFD479',
+        insight:{ko:'금은 핵자당 결합에너지가 철보다 낮습니다. 별의 일반 융합으로는 흡열(적자)이라 만들 수 없고, 오직 초신성 폭발의 중성자 포획(r-과정)으로만 생성돼요 — 제약을 넘으려면 공정 자체를 재설계해야 한다는 산업공학적 교훈.',
+                 en:'Gold\'s binding energy per nucleon is lower than iron\'s. Ordinary stellar fusion can\'t make it (endothermic — a loss); it forms only via neutron capture (r-process) in a supernova — proof that breaking a constraint demands redesigning the process itself.'}},
+      {sym:'U',name:{ko:'우라늄',en:'Uranium'},frac:1.000,be:7.57,bePct:86,color:'#FF8A4C',
+        insight:{ko:'우라늄은 가장 무거운 자연 원소 중 하나. 철 너머의 깊은 적자 구간에 있어, 오직 초신성이라는 극한의 특수 공정에서만 빚어집니다.',
+                 en:'Uranium is among the heaviest natural elements. Deep in the loss zone beyond iron, it is forged only in the extreme special process of a supernova.'}},
+    ];
+    // 한계 수율(ΔB/A) — 손익 다이버징 차트
+    const MARG = [ {sym:'H',d:0.00,raw:true},{sym:'C',d:0.61},{sym:'O',d:0.30},{sym:'Si',d:0.47},{sym:'Fe',d:0.34},{sym:'Ni',d:0.00},{sym:'Kr',d:-0.08},{sym:'Ag',d:-0.16},{sym:'Au',d:-0.64},{sym:'U',d:-0.34} ];
+
+    // ───────────── 차트 좌표 ─────────────
+    const PLOT={x0:64,x1:960,y0:80,y1:420,beMax:9.2};
+    const X=(f)=>PLOT.x0+f*(PLOT.x1-PLOT.x0);
+    const Y=(be)=>PLOT.y1-(be/PLOT.beMax)*(PLOT.y1-PLOT.y0);
+    const NS='http://www.w3.org/2000/svg';
+    function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+    const chart=document.getElementById('chart');
+
+    const curvePts=[...STAGES,...DECOR,...HEAVY].sort((a,b)=>a.frac-b.frac).map(p=>({x:X(p.frac),y:Y(p.be)}));
+    function smoothPath(pts){let d=`M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||pts[i+1];
+        const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6,c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
+        d+=` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;}return d;}
+
+    function a11y(g,p,activate){ g.setAttribute('tabindex','0'); g.setAttribute('role','button');
+      g.setAttribute('aria-label',`${p.sym} · ${p.name.ko} / ${p.name.en}`);
+      g.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); activate(); } }); }
+
+    function buildChart(){
+      for(let v=2;v<=8;v+=2){chart.appendChild(el('line',{x1:PLOT.x0,y1:Y(v),x2:PLOT.x1,y2:Y(v),stroke:'rgba(255,255,255,0.06)','stroke-width':1}));
+        const t=el('text',{x:PLOT.x0-10,y:Y(v)+4,'text-anchor':'end',fill:'#5C6788','font-size':13,'font-family':'JetBrains Mono, monospace'});t.textContent=v;chart.appendChild(t);}
+      chart.appendChild(el('line',{x1:PLOT.x0,y1:PLOT.y1,x2:PLOT.x1,y2:PLOT.y1,stroke:'rgba(255,255,255,0.14)','stroke-width':1}));
+      const defs=el('defs',{});
+      defs.innerHTML=`<linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5EE0FF"/><stop offset="48%" stop-color="#FFD479"/><stop offset="55%" stop-color="#FF5757"/><stop offset="100%" stop-color="#FF8A4C"/></linearGradient>
+        <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5EE0FF" stop-opacity="0.22"/><stop offset="100%" stop-color="#5EE0FF" stop-opacity="0"/></linearGradient>
+        <radialGradient id="mg"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#5EE0FF"/></radialGradient>
+        <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+      chart.appendChild(defs);
+      const areaD=smoothPath(curvePts)+` L ${X(1.0).toFixed(1)} ${PLOT.y1} L ${X(0.065).toFixed(1)} ${PLOT.y1} Z`;
+      const area=el('path',{d:areaD,fill:'url(#ag)',stroke:'none'});area.setAttribute('class','curve-path');chart.appendChild(area);
+      const path=el('path',{d:smoothPath(curvePts),fill:'none',stroke:'url(#cg)','stroke-width':3,'stroke-linecap':'round',filter:'url(#glow)'});path.setAttribute('class','curve-path');chart.appendChild(path);
+      const fe=STAGES[4];
+      chart.appendChild(el('line',{x1:X(fe.frac),y1:Y(fe.be),x2:X(fe.frac),y2:Y(fe.be)-46,stroke:'rgba(255,87,87,0.5)','stroke-width':1,'stroke-dasharray':'3 3'}));
+      const flag=el('text',{id:'feFlag',x:X(fe.frac),y:Y(fe.be)-54,'text-anchor':'middle',fill:'#FF8080','font-size':13,'font-family':'JetBrains Mono, monospace'});flag.textContent='★ 가장 안정 · 병목';chart.appendChild(flag);
+      chart.appendChild(el('line',{id:'guide',x1:X(fe.frac),y1:PLOT.y1,x2:X(fe.frac),y2:PLOT.y1,stroke:'rgba(255,255,255,0.25)','stroke-width':1,'stroke-dasharray':'4 4',opacity:0}));
+      chart.appendChild(el('circle',{id:'markerGlow',cx:X(fe.frac),cy:Y(fe.be),r:18,fill:'#5EE0FF',opacity:0,filter:'blur(6px)'}));
+      DECOR.forEach((p,i)=>{const g=el('g',{class:'node',opacity:p.faint?0.6:0.82});g.style.cursor='pointer';
+        g.appendChild(el('circle',{cx:X(p.frac),cy:Y(p.be),r:16,fill:'transparent'}));
+        g.appendChild(el('circle',{cx:X(p.frac),cy:Y(p.be),r:p.faint?3.5:4.5,fill:'none',stroke:p.color,'stroke-width':1.5,class:'hint-ring'}));
+        g.appendChild(el('circle',{cx:X(p.frac),cy:Y(p.be),r:p.faint?3.5:4.5,fill:p.color,stroke:'#05070F','stroke-width':1.5,opacity:p.faint?0.75:0.95}));
+        const t=el('text',{x:X(p.frac),y:Y(p.be)-12,'text-anchor':'middle',fill:p.color,'font-size':12,'font-family':'JetBrains Mono, monospace',opacity:0.9});t.textContent=p.sym;g.appendChild(t);
+        a11y(g,p,()=>selectDecor(i)); g.addEventListener('click',()=>selectDecor(i));chart.appendChild(g);});
+      HEAVY.forEach((p,i)=>{const g=el('g',{class:'node',opacity:0.9});g.style.cursor='pointer';
+        g.appendChild(el('circle',{cx:X(p.frac),cy:Y(p.be),r:16,fill:'transparent'}));
+        g.appendChild(el('circle',{cx:X(p.frac),cy:Y(p.be),r:5,fill:p.color,stroke:'#05070F','stroke-width':2}));
+        const t=el('text',{x:X(p.frac),y:Y(p.be)-13,'text-anchor':'middle',fill:p.color,'font-size':12,'font-family':'JetBrains Mono, monospace'});t.textContent=p.sym;g.appendChild(t);
+        a11y(g,p,()=>selectHeavy(i)); g.addEventListener('click',()=>selectHeavy(i));chart.appendChild(g);});
+      STAGES.forEach((p,i)=>{const g=el('g',{class:'node'});g.style.cursor='pointer';
+        g.appendChild(el('circle',{cx:X(p.frac),cy:Y(p.be),r:18,fill:'transparent'}));
+        g.appendChild(el('circle',{cx:X(p.frac),cy:Y(p.be),r:5.5,fill:p.color,stroke:'#05070F','stroke-width':2}));
+        const t=el('text',{x:X(p.frac),y:Y(p.be)-13,'text-anchor':'middle',fill:p.color,'font-size':13,'font-weight':600,'font-family':'JetBrains Mono, monospace'});t.textContent=p.sym;g.appendChild(t);
+        a11y(g,p,()=>selectStage(i)); g.addEventListener('click',()=>selectStage(i));chart.appendChild(g);});
+      chart.appendChild(el('circle',{id:'marker',cx:X(fe.frac),cy:Y(fe.be),r:0,fill:'url(#mg)',stroke:'#fff','stroke-width':1.5}));
+    }
+    buildChart();
+
+    // ───────────── 손익 바차트 ─────────────
+    function buildBars(){
+      const bc=document.getElementById('barChart');
+      const BX0=64,BX1=960,ZERO=160,SCALE=150; // ZERO=y of 0, scale px per MeV
+      bc.appendChild(el('line',{x1:BX0,y1:ZERO,x2:BX1,y2:ZERO,stroke:'rgba(255,255,255,0.22)','stroke-width':1}));
+      bc.appendChild(el('text',{x:BX0-8,y:ZERO+4,'text-anchor':'end',fill:'#5C6788','font-size':12,'font-family':'JetBrains Mono, monospace'}).appendChild?bc.lastChild:bc.lastChild);
+      const z=el('text',{x:BX0-8,y:ZERO+4,'text-anchor':'end',fill:'#5C6788','font-size':12,'font-family':'JetBrains Mono, monospace'});z.textContent='0';bc.appendChild(z);
+      const defs=el('defs',{});defs.innerHTML=`<linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5EE0FF"/><stop offset="100%" stop-color="#FFD479"/></linearGradient>`;bc.appendChild(defs);
+      const n=MARG.length, gap=(BX1-BX0)/n, bw=gap*0.5;
+      MARG.forEach((m,i)=>{
+        const cx=BX0+gap*(i+0.5);
+        if(m.raw){
+          bc.appendChild(el('circle',{cx,cy:ZERO,r:5,fill:'none',stroke:'#8FB8FF','stroke-width':1.6,opacity:0.85}));
+          const rl=el('text',{x:cx,y:ZERO-14,'text-anchor':'middle',fill:'#8FB8FF','font-size':13,'font-weight':600,'font-family':'JetBrains Mono, monospace'});rl.textContent=m.sym;bc.appendChild(rl);
+          const rs=el('text',{x:cx,y:ZERO+20,'text-anchor':'middle',fill:'#5C6788','font-size':10,'font-family':'JetBrains Mono, monospace'});rs.id='rawLbl';rs.textContent= LANG==='ko'?'원료':'raw';bc.appendChild(rs);
+          return;
+        }
+        const pos=m.d>=0, h=Math.abs(m.d)*SCALE;
+        const rect=el('rect',{x:cx-bw/2,width:bw,rx:4, class:'bar-rect',
+          y:ZERO, height:0, fill: m.sym==='Fe'?'#FFD479':(pos?'url(#pg)':'#FF5757'), opacity: m.sym==='Fe'?1:0.92});
+        rect.dataset.y = pos?(ZERO-h):ZERO; rect.dataset.h=h;
+        bc.appendChild(rect);
+        const lab=el('text',{x:cx,y:ZERO + (pos?20:-10),'text-anchor':'middle', fill:m.sym==='Fe'?'#FFD479':(pos?'#9AA7C7':'#FF8080'),'font-size':13,'font-weight':m.sym==='Fe'?700:500,'font-family':'JetBrains Mono, monospace'});
+        lab.textContent=m.sym;
+        // 라벨은 막대 바깥쪽: 양수면 0선 아래, 음수면 0선 위 — 겹침 방지 위해 양수는 위가 아닌 0선 약간 아래에 두지 않고 막대 위에
+        lab.setAttribute('y', pos ? (ZERO - h - 8) : (ZERO + Math.abs(m.d)*SCALE + 18));
+        bc.appendChild(lab);
+        const val=el('text',{x:cx, 'text-anchor':'middle', fill:'#5C6788','font-size':11,'font-family':'JetBrains Mono, monospace'});
+        val.textContent=(m.d>0?'+':'')+m.d.toFixed(2);
+        val.setAttribute('y', pos ? (ZERO + 18) : (ZERO - 8));
+        bc.appendChild(val);
+      });
+      // 병목 표시
+      const feIdx=MARG.findIndex(m=>m.sym==='Fe'); const fcx=BX0+gap*(feIdx+0.5);
+      const fl=el('text',{x:fcx,y:24,'text-anchor':'middle',fill:'#FFD479','font-size':12,'font-family':'JetBrains Mono, monospace'});fl.textContent='▼ 병목 / Bottleneck';fl.id='barFlag';bc.appendChild(fl);
+      // 손익 영역 라벨
+      const profit=el('text',{x:BX0+6,y:ZERO-120,fill:'#5EE0FF','font-size':12,'font-family':'JetBrains Mono, monospace',opacity:0.8});profit.id='lblProfit';profit.textContent='흑자 (발열)';bc.appendChild(profit);
+      const loss=el('text',{x:BX1-6,y:ZERO+120,'text-anchor':'end',fill:'#FF8080','font-size':12,'font-family':'JetBrains Mono, monospace',opacity:0.8});loss.id='lblLoss';loss.textContent='적자 (흡열)';bc.appendChild(loss);
+      const heN=el('text',{x:BX0+gap*1.0,y:ZERO-46,'text-anchor':'middle',fill:'#7FE6C9','font-size':11,'font-family':'JetBrains Mono, monospace',opacity:0.75});heN.id='heNote';heN.textContent= LANG==='ko'?'He ▲ 스케일 밖':'He ▲ off-scale';bc.appendChild(heN);
+      // 등장 애니메이션
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        bc.querySelectorAll('.bar-rect').forEach(r=>{ r.setAttribute('y',r.dataset.y); r.setAttribute('height',r.dataset.h); });
+      }));
+    }
+    buildBars();
+
+    // ───────────── 레일/무거운 칩 ─────────────
+    const rail=document.getElementById('rail');
+    STAGES.forEach((p,i)=>{const b=document.createElement('button');b.className='chip font-mono text-xs px-3 py-1.5 rounded-full border border-white/12 text-txtsoft';
+      b.innerHTML=`<span style="color:${p.color}">${p.sym}</span>`;b.addEventListener('click',()=>selectStage(i));rail.appendChild(b);});
+    const decorRail=document.getElementById('decorRail');
+    DECOR.forEach((p,i)=>{const b=document.createElement('button');b.className='chip font-mono text-xs px-3 py-1.5 rounded-full border border-white/12 text-txtsoft';
+      b.innerHTML=`<span style="color:${p.color}">${p.sym}</span>`;b.addEventListener('click',()=>selectDecor(i));decorRail.appendChild(b);});
+    const heavyEl=document.getElementById('heavy');
+    function renderHeavy(){ heavyEl.innerHTML=''; HEAVY.forEach((h,i)=>{const c=document.createElement('button');
+      c.className='font-mono text-xs inline-flex items-center gap-1.5 rounded-full border border-ember/40 bg-ember/10 text-txtsoft hover:text-txt hover:border-ember/70 px-3.5 py-2 transition';
+      c.innerHTML=`<span style="color:${h.color}">${h.sym}</span> ${h.name[LANG]}`;c.addEventListener('click',()=>selectHeavy(i));heavyEl.appendChild(c);});}
+
+    // ───────────── 상태/요소 ─────────────
+    let selected=null, currentHeavy=null, currentDecor=null, curFrac=null;
+    const starEl=document.getElementById('star'), corona=document.getElementById('corona'), rays=document.getElementById('rays');
+    const elemPlaceholder=document.getElementById('elemPlaceholder'), elemResult=document.getElementById('elemResult');
+    const symbolEl=document.getElementById('symbol'), enameEl=document.getElementById('ename'), processEl=document.getElementById('process'), reactionEl=document.getElementById('reaction');
+    const beNum=document.getElementById('beNum'), tempNum=document.getElementById('tempNum');
+    const insightText=document.getElementById('insightText'), insightTags=document.getElementById('insightTags');
+    const stabBar=document.getElementById('stabBar'), stabPct=document.getElementById('stabPct');
+    const marker=document.getElementById('marker'), markerGlow=document.getElementById('markerGlow'), guide=document.getElementById('guide');
+
+    function animateNumber(elm,from,to,dur,dec){const start=performance.now();
+      (function step(now){const t=Math.min(Math.max((now-start)/dur,0),1);const e=1-Math.pow(1-t,3);const v=from+(to-from)*e;
+        elm.textContent=dec?v.toFixed(dec):Math.round(v).toLocaleString('ko-KR');if(t<1)requestAnimationFrame(step);})(performance.now());}
+
+    function selectStage(i){
+      const p=STAGES[i]; selected=i; currentHeavy=null; currentDecor=null; curFrac=p.frac;
+      starEl.style.setProperty('--sc',p.color); corona.style.setProperty('--sc',p.color); rays.style.setProperty('--sc',p.color);
+      starEl.style.transform=`scale(${1+i*0.05})`;
+      const cx=X(p.frac),cy=Y(p.be);
+      marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.setAttribute('r',7);
+      markerGlow.setAttribute('cx',cx);markerGlow.setAttribute('cy',cy);markerGlow.setAttribute('fill',p.color);markerGlow.setAttribute('opacity',0.9);
+      guide.setAttribute('x1',cx);guide.setAttribute('x2',cx);guide.setAttribute('y2',cy);guide.setAttribute('opacity',1);
+      [...rail.children].forEach((c,idx)=>c.classList.toggle('active',idx===i)); [...decorRail.children].forEach(c=>c.classList.remove('active'));
+      elemPlaceholder.classList.add('hidden');elemResult.classList.remove('hidden');
+      document.documentElement.style.setProperty('--accent',p.color);
+      symbolEl.style.color=p.color;symbolEl.textContent=p.sym;
+      enameEl.textContent=p.name[LANG];processEl.textContent=p.process[LANG];reactionEl.textContent=p.reaction;
+      const reveals=elemResult.querySelectorAll('.reveal');reveals.forEach(r=>r.classList.remove('show'));
+      reveals.forEach((r,idx)=>setTimeout(()=>r.classList.add('show'),80+idx*180));
+      animateNumber(beNum,0,p.be,1500,2);animateNumber(tempNum,0,p.temp,1500,0);
+      insightTags.innerHTML=p.tags.map(t=>{const cls=t.hot?'border-iron/50 text-iron bg-iron/10':'border-plasma/30 text-plasmsft bg-plasma/5';
+        return `<span class="font-mono text-[0.7rem] px-2.5 py-1 rounded-full border ${cls}">#${t[LANG]}</span>`;}).join('');
+      insightText.innerHTML=p.insight[LANG];
+      stabBar.style.width=p.bePct+'%';
+      const ps=parseInt(stabPct.textContent)||0;animateNumber(stabPct,ps,p.bePct,1200,0);setTimeout(()=>stabPct.textContent=p.bePct+'%',1250);
+    }
+    document.getElementById('nextBtn').addEventListener('click',()=>{const n=selected===null?0:Math.min(selected+1,STAGES.length-1);selectStage(n);});
+
+    // 철 너머(초신성) 원소 — 결제 없이 교육용 정보
+    function selectHeavy(i){
+      const p=HEAVY[i]; selected=null; currentHeavy=i; currentDecor=null; curFrac=p.frac;
+      starEl.style.setProperty('--sc','#FFFFFF'); corona.style.setProperty('--sc','#C9A8FF'); rays.style.setProperty('--sc','#FF8A4C');
+      starEl.style.transform='scale(1.32)';
+      const cx=X(p.frac),cy=Y(p.be);
+      marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.setAttribute('r',7);
+      markerGlow.setAttribute('cx',cx);markerGlow.setAttribute('cy',cy);markerGlow.setAttribute('fill','#FF8A4C');markerGlow.setAttribute('opacity',0.9);
+      guide.setAttribute('x1',cx);guide.setAttribute('x2',cx);guide.setAttribute('y2',cy);guide.setAttribute('opacity',1);
+      [...rail.children].forEach(c=>c.classList.remove('active')); [...decorRail.children].forEach(c=>c.classList.remove('active'));
+      elemPlaceholder.classList.add('hidden');elemResult.classList.remove('hidden');
+      document.documentElement.style.setProperty('--accent',p.color);
+      symbolEl.style.color=p.color;symbolEl.textContent=p.sym;
+      enameEl.textContent=p.name[LANG];
+      processEl.textContent= LANG==='ko'?'초신성 · 중성자 포획(r-과정)':'Supernova · neutron capture (r-process)';
+      reactionEl.textContent='⁵⁶Fe + n → … → '+p.sym+(LANG==='ko'?' (r-과정)':' (r-process)');
+      const reveals=elemResult.querySelectorAll('.reveal');reveals.forEach(r=>r.classList.remove('show'));reveals.forEach((r,idx)=>setTimeout(()=>r.classList.add('show'),80+idx*180));
+      animateNumber(beNum,0,p.be,1500,2); animateNumber(tempNum,0,1000000,1500,0);
+      const tg=[{ko:'초신성',en:'Supernova'},{ko:'제약 돌파',en:'Breaking the constraint'},{ko:'r-과정',en:'r-process'}];
+      insightTags.innerHTML=tg.map(t=>`<span class="font-mono text-[0.7rem] px-2.5 py-1 rounded-full border border-ember/50 text-ember bg-ember/10">#${t[LANG]}</span>`).join('');
+      insightText.innerHTML=p.insight[LANG];
+      stabBar.style.width=p.bePct+'%';
+      const ps=parseInt(stabPct.textContent)||0;animateNumber(stabPct,ps,p.bePct,1200,0);setTimeout(()=>stabPct.textContent=p.bePct+'%',1250);
+    }
+
+    // 곡선 위 보조 원소(원료 H·정점 Ni·철 너머 Kr·Ag)
+    function selectDecor(i){
+      const p=DECOR[i]; selected=null; currentHeavy=null; currentDecor=i; curFrac=p.frac;
+      const col=p.color;
+      starEl.style.setProperty('--sc',col); corona.style.setProperty('--sc',col); rays.style.setProperty('--sc',col);
+      starEl.style.transform=`scale(${p.scale||1})`;
+      const cx=X(p.frac),cy=Y(p.be);
+      marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.setAttribute('r',7);
+      markerGlow.setAttribute('cx',cx);markerGlow.setAttribute('cy',cy);markerGlow.setAttribute('fill',col);markerGlow.setAttribute('opacity',0.9);
+      guide.setAttribute('x1',cx);guide.setAttribute('x2',cx);guide.setAttribute('y2',cy);guide.setAttribute('opacity',1);
+      [...rail.children].forEach(c=>c.classList.remove('active')); [...decorRail.children].forEach((c,idx)=>c.classList.toggle('active',idx===i));
+      elemPlaceholder.classList.add('hidden');elemResult.classList.remove('hidden');
+      document.documentElement.style.setProperty('--accent',col);
+      symbolEl.style.color=col;symbolEl.textContent=p.sym;
+      enameEl.textContent=p.name[LANG];processEl.textContent=p.process[LANG];reactionEl.textContent=p.reaction[LANG];
+      const reveals=elemResult.querySelectorAll('.reveal');reveals.forEach(r=>r.classList.remove('show'));reveals.forEach((r,idx)=>setTimeout(()=>r.classList.add('show'),80+idx*180));
+      animateNumber(beNum,0,p.be,1500,2); animateNumber(tempNum,0,p.temp,1500,0);
+      const cls=p.beyond?'border-ember/50 text-ember bg-ember/10':'border-plasma/30 text-plasmsft bg-plasma/5';
+      insightTags.innerHTML=p.tags.map(t=>`<span class="font-mono text-[0.7rem] px-2.5 py-1 rounded-full border ${cls}">#${t[LANG]}</span>`).join('');
+      insightText.innerHTML=p.insight[LANG];
+      stabBar.style.width=p.bePct+'%';
+      const ps=parseInt(stabPct.textContent)||0;animateNumber(stabPct,ps,p.bePct,1200,0);setTimeout(()=>stabPct.textContent=p.bePct+'%',1250);
+    }
+
+    // ───────────── i18n 적용 ─────────────
+    function applyLang(){
+      const dict=I18N[LANG];
+      document.body.classList.toggle('lang-ko',LANG==='ko');
+      document.body.classList.toggle('lang-en',LANG==='en');
+      document.documentElement.lang=LANG;
+      document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n'); if(dict[k]!=null) e.textContent=dict[k];});
+      document.querySelectorAll('[data-i18n-html]').forEach(e=>{const k=e.getAttribute('data-i18n-html'); if(dict[k]!=null) e.innerHTML=dict[k];});
+      document.getElementById('langBtn').textContent = LANG==='ko'?'EN ▸':'◂ 한국어';
+      // 동적 텍스트
+      const feFlag=document.getElementById('feFlag'); if(feFlag) feFlag.textContent= LANG==='ko'?'★ 가장 안정 · 병목':'★ Most stable · Bottleneck';
+      const bf=document.getElementById('barFlag'); if(bf) bf.textContent= LANG==='ko'?'▼ 병목 / Bottleneck':'▼ Bottleneck';
+      const lp=document.getElementById('lblProfit'); if(lp) lp.textContent= LANG==='ko'?'흑자 (발열)':'Profit (exothermic)';
+      const ll=document.getElementById('lblLoss'); if(ll) ll.textContent= LANG==='ko'?'적자 (흡열)':'Loss (endothermic)';
+      const rw=document.getElementById('rawLbl'); if(rw) rw.textContent= LANG==='ko'?'원료':'raw';
+      const hn=document.getElementById('heNote'); if(hn) hn.textContent= LANG==='ko'?'He ▲ 스케일 밖':'He ▲ off-scale';
+      renderHeavy();
+      if(selected!==null) selectStage(selected); else if(currentHeavy!==null) selectHeavy(currentHeavy); else if(currentDecor!==null) selectDecor(currentDecor); // 선택 상태 재적용
+    }
+
+    // ───────────── 스크롤 등장 ─────────────
+    const sects=[...document.querySelectorAll('main > section, main > footer')].slice(1);
+    sects.forEach(s=>s.classList.add('sect-reveal'));
+    if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:0.12});sects.forEach(s=>io.observe(s));}
+    setTimeout(()=>sects.forEach(s=>s.classList.add('in')),700);
+
+    // ───────────── 키보드 내비게이션 (← →) ─────────────
+    const NAV=[...STAGES.map((p,i)=>({frac:p.frac,fn:()=>selectStage(i)})),
+               ...DECOR.map((p,i)=>({frac:p.frac,fn:()=>selectDecor(i)})),
+               ...HEAVY.map((p,i)=>({frac:p.frac,fn:()=>selectHeavy(i)}))].sort((a,b)=>a.frac-b.frac);
+    function navStep(dir){ let idx=NAV.findIndex(n=>n.frac===curFrac);
+      if(idx<0) idx = dir>0?-1:NAV.length;
+      idx=Math.min(Math.max(idx+dir,0),NAV.length-1); NAV[idx].fn(); }
+    document.addEventListener('keydown',e=>{
+      if(e.key==='ArrowRight'){ navStep(1); e.preventDefault(); }
+      else if(e.key==='ArrowLeft'){ navStep(-1); e.preventDefault(); } });
+
+    // 초기화
+    applyLang();
+  </script>
+
+  <!-- 과목 전환 위젯 (돌아가기 창) — 전 과목 페이지 공통·자체 완결형(#ss- 접두사) -->
+  <script>
+  (function(){
+    var SUBJECTS=[
+      {id:'math',emoji:'📐',ko:'수학',en:'Math'},
+      {id:'korean',emoji:'📖',ko:'국어',en:'Korean'},
+      {id:'science',emoji:'🔭',ko:'과학',en:'Science'},
+      {id:'english',emoji:'✍️',ko:'영어',en:'English'}
+    ];
+    var segs=location.pathname.split('/').filter(Boolean);
+    var isEn=segs.indexOf('en')!==-1;            // .../<subject>/en/ 이면 영어판
+    var root=isEn?'../../':'../';                 // 사이트 루트로 올라가는 상대경로
+    var current=null;
+    SUBJECTS.forEach(function(s){ if(segs.indexOf(s.id)!==-1) current=s.id; });
+    var L=function(s){return isEn?s.en:s.ko;};
+
+    var css=''
+      +'#ss-btn{position:fixed;top:14px;left:14px;z-index:40;display:flex;align-items:center;gap:6px;'
+      +'background:#fff;border:2px solid rgba(255,107,157,.35);border-radius:999px;padding:6px 14px;'
+      +'font-size:13px;line-height:1;color:#5C3A4A;cursor:pointer;'
+      +'font-family:Pretendard,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}'
+      +'#ss-btn:hover{border-color:#FF6B9D}'
+      +'#ss-panel{position:fixed;top:52px;left:14px;z-index:41;width:224px;box-sizing:border-box;'
+      +'background:#fff;border-radius:16px;padding:8px;box-shadow:0 14px 38px rgba(0,0,0,.3);'
+      +'font-family:Pretendard,system-ui,sans-serif;display:none}'
+      +'#ss-panel.open{display:block}'
+      +'#ss-panel .ss-title{font-size:11px;letter-spacing:.03em;padding:6px 10px 8px;color:#A07685}'
+      +'#ss-panel a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#3a3a3a;'
+      +'padding:9px 10px;border-radius:10px;font-size:14px}'
+      +'#ss-panel a:hover{background:#fff2f7}'
+      +'#ss-panel a.cur{background:#ffe4ef;color:#FF6B9D;font-weight:700;cursor:default}'
+      +'#ss-panel a .ss-emo{font-size:18px;width:22px;text-align:center}'
+      +'#ss-panel .ss-home{margin-top:4px;border-top:1px solid #f0e0e8;color:#8a7680;font-size:13px}'
+      +'#ss-back{position:fixed;inset:0;z-index:39;display:none}'
+      +'#ss-back.open{display:block}';
+    var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+    var btn=document.createElement('button');btn.id='ss-btn';
+    btn.innerHTML='<span style="font-size:15px">◂</span><span>'+(isEn?'Subjects':'과목')+'</span>';
+
+    var back=document.createElement('div');back.id='ss-back';
+
+    var panel=document.createElement('div');panel.id='ss-panel';
+    var html='<div class="ss-title">'+(isEn?'Switch subject':'다른 과목으로')+'</div>';
+    SUBJECTS.forEach(function(s){
+      var cur=s.id===current, tag=cur?(isEn?' · now':' · 현재'):'';
+      html+='<a class="'+(cur?'cur':'')+'"'+(cur?'':' href="'+root+s.id+'/"')+'>'
+          +'<span class="ss-emo">'+s.emoji+'</span><span>'+L(s)+tag+'</span></a>';
+    });
+    html+='<a class="ss-home" href="'+root+'">🏠 '+(isEn?'All subjects':'과목 목록')+'</a>';
+    panel.innerHTML=html;
+
+    function toggle(open){
+      var o=open===undefined?!panel.classList.contains('open'):open;
+      panel.classList.toggle('open',o);back.classList.toggle('open',o);
+    }
+    btn.addEventListener('click',function(e){e.stopPropagation();toggle();});
+    back.addEventListener('click',function(){toggle(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')toggle(false);});
+
+    document.body.appendChild(back);
+    document.body.appendChild(btn);
+    document.body.appendChild(panel);
+  })();
+  </script>
+</body>
+</html>
